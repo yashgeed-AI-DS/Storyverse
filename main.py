@@ -1,45 +1,95 @@
+
 import streamlit as st
 import os
 from dotenv import load_dotenv
-load_dotenv()
+
 from langchain.chat_models import init_chat_model
 from langchain_core.prompts import ChatPromptTemplate
-from langchain_core.runnables import chain,RunnableParallel,RunnablePassthrough
-from langchain_classic.schema import StrOutputParser
-from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
+from langchain_core.output_parsers import StrOutputParser
 
-app = FastAPI()
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_methods=["*"],
-    allow_headers=["*"],
+load_dotenv()
+
+st.set_page_config(
+    page_title="StoryVerse",
+    page_icon="📖",
+    layout="centered"
 )
 
+# Get Groq API key
+try:
+    groq_api_key = st.secrets.get("GROQ_API_KEY")
+except Exception:
+    groq_api_key = None
 
-template = ChatPromptTemplate.from_template("Create engaging and creative story with title of your preferred {genre} of 100 words and learning moral in one line")
-groq_api_key = st.secrets.get(
-    "GROQ_API_KEY",
-    os.getenv("GROQ_API_KEY")
+if not groq_api_key:
+    groq_api_key = os.getenv("GROQ_API_KEY")
+
+if not groq_api_key:
+    st.error("Groq API key not found. Please configure your API key.")
+    st.stop()
+
+
+# Create LangChain model and chain
+@st.cache_resource
+def create_chain(api_key):
+    model = init_chat_model(
+        "groq:openai/gpt-oss-20b",
+        api_key=api_key
+    )
+
+    template = ChatPromptTemplate.from_template(
+        """Create an engaging and creative story of approximately
+        100 words in the {genre} genre.
+        Give the story a suitable title and include a
+        learning moral in one line."""
+    )
+
+    parser = StrOutputParser()
+
+    story_chain = template | model | parser
+
+    return story_chain
+
+
+story_chain = create_chain(groq_api_key)
+
+
+# Streamlit interface
+st.title("📖 StoryVerse")
+st.subheader("Your imagination, brought to life ✨")
+
+st.write(
+    "Choose your favourite genre and let AI create a unique story for you."
 )
 
-model = init_chat_model("groq:openai/gpt-oss-20b",api_key=groq_api_key)
-parser = StrOutputParser()
-chain = template|model|parser
-res = chain.invoke({"genre": "Science Fiction"})
-print(res)
-class StoryRequest(BaseModel):
-    genre: str
+genres = [
+    "Science Fiction",
+    "Fantasy",
+    "Mystery",
+    "Horror",
+    "Adventure",
+    "Romance",
+    "Motivational"
+]
 
+with st.form("story_form"):
+    genre = st.selectbox(
+        "Choose your story genre",
+        genres
+    )
 
-@app.get("/")
-def home():
-    return {"message": "StoryVerse API is running!"}
+    generate = st.form_submit_button(
+        "✨ Generate Story"
+    )
 
+if generate:
+    try:
+        with st.spinner("Creating your story..."):
+            result = story_chain.invoke({"genre": genre})
 
-@app.post("/generate")
-def generate_story(request: StoryRequest):
-    result = chain.invoke({"genre": request.genre})
-    return {"story": result}
+        st.success("Your story is ready!")
+
+        st.markdown(result)
+
+    except Exception as e:
+        st.error(f"Something went wrong: {e}")
