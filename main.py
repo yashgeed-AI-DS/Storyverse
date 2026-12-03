@@ -39,7 +39,7 @@ def create_chain(api_key):
 
     template = ChatPromptTemplate.from_template(
         """Create an engaging and creative story of approximately
-        100 words in the {genre} genre.
+        200 words in the {genre} genre.
         Give the story a suitable title and include a
         learning moral in one line."""
     )
