@@ -1,3 +1,5 @@
+import streamlit as st
+import os
 from dotenv import load_dotenv
 load_dotenv()
 from langchain.chat_models import init_chat_model
@@ -18,7 +20,12 @@ app.add_middleware(
 
 
 template = ChatPromptTemplate.from_template("Create engaging and creative story with title of your preferred {genre} of 100 words and learning moral in one line")
-model = init_chat_model("groq:openai/gpt-oss-20b")
+groq_api_key = st.secrets.get(
+    "GROQ_API_KEY",
+    os.getenv("GROQ_API_KEY")
+)
+
+model = init_chat_model("groq:openai/gpt-oss-20b",api_key=groq_api_key)
 parser = StrOutputParser()
 chain = template|model|parser
 res = chain.invoke({"genre": "Science Fiction"})
