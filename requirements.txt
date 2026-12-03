@@ -1,0 +1,8 @@
+langchain 
+langchain-groq
+python-dotenv
+groq
+rich
+pydantic
+langchain_classic
+fastapi
