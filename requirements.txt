@@ -6,3 +6,4 @@ rich
 pydantic
 langchain_classic
 fastapi
+streamlit
