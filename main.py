@@ -9,6 +9,10 @@ from langchain_core.output_parsers import StrOutputParser
 
 load_dotenv()
 
+import streamlit.components.v1 as components
+
+html = open("index.html", encoding="utf-8").read()
+components.html(html, height=950, scrolling=True)
 st.set_page_config(
     page_title="StoryVerse",
     page_icon="📖",
