@@ -1,4 +1,3 @@
-
 import streamlit as st
 import os
 import html
@@ -208,7 +207,7 @@ st.markdown("""
     <h1>Pick a genre.<br>
     <span class="gradient-text">Get a whole story.</span></h1>
     <p class="subtitle">
-    A fresh 100-word tale with a title and a one-line moral,
+    A fresh 200-word tale with a title and a one-line moral,
     written by AI in seconds.
     </p>
 </div>
